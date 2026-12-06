@@ -20,7 +20,7 @@ public sealed class SupplyFromStoragePlugin : BaseUnityPlugin
     public const string PluginName = "SupplyFromStorage";
     public const string PluginAuthor = "Hoose";
     public const string PluginGuid = "hoose.valheim.supplyfromstorage";
-    public const string PluginVersion = "1.0.3";
+    public const string PluginVersion = "1.0.4";
 
     private const string StorageRadiusDescription =
         "How far, in meters, SupplyFromStorage searches for storage around you (a sphere centred on your character). Allowed range: 1 to 100.\n"
@@ -232,7 +232,7 @@ public sealed class SupplyFromStoragePlugin : BaseUnityPlugin
 
         bool held = ZInput.GetButton("Use") || ZInput.GetButton("JoyUse");
         bool pressed = ZInput.GetButtonDown("Use") || ZInput.GetButtonDown("JoyUse");
-        var station = ProcessorInputPreview.GetStation(player);
+        var station = ProcessorInputPreview.GetStation(player, pressed);
         LoadPreferences(player, station?.m_name);
         ProcessorInputSelection.Session.Observe(station, held, pressed, !allowed);
     }

@@ -26,6 +26,7 @@ By Hoose.
 - Multi-input cooking stations and Fermenters support **F8** selection, automatic priorities and **Never auto-add** exclusions. Priorities choose a type across inventory and storage; inventory is used first within that type.
 - Collect cooked food and finished mead normally. Collection does not also load another ingredient.
 - Normal recipes, station requirements, fire, shelter, capacity and storage permissions still apply. Busy or inaccessible storage is skipped.
+- Works great on multiplayer servers too: stations and idle chests held by another player's game are taken over when you use them, just like vanilla cooking does. Chests someone has open are never touched.
 - Compatible modded cooking stations and Fermenter conversions use their current accepted inputs.
 - Nothing is filled automatically when the world loads or while stations run.
 

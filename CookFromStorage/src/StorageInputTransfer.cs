@@ -4,11 +4,11 @@ namespace CookFromStorage;
 
 internal static class StorageInputTransfer
 {
-    internal static bool TryGetInventory(Container container, Player player, out Inventory inventory)
+    internal static bool TryGetInventory(Container container, Player player, out Inventory inventory, bool interaction = true)
     {
         inventory = null;
 
-        if (!NearbyStorage.IsAccessible(container, player) || !container.IsOwner())
+        if (!NearbyStorage.IsAccessible(container, player) || !NetworkOwnership.TryAcquire(container.m_nview, interaction))
         {
             return false;
         }

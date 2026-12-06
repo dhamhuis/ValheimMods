@@ -32,7 +32,7 @@ By Hoose.
 - Full fires report that no more fuel can be added when nearby accessible storage has fuel; no fuel is consumed.
 - A storage fallback consumes from the container, not your inventory.
 - Fuel and processing-input automation have independent settings, both enabled by default.
-- Rechecks normal container access, ward/busy rules, ownership and station capacity before consuming. Containers and machines owned by another player are skipped.
+- Rechecks normal container access, ward/busy rules, ownership and station capacity before consuming. Machines and idle chests held by another player's game are taken over when you use them, as vanilla does; chests someone has open are skipped.
 
 Cooking ingredients and Fermenter bases belong to **CookFromStorage**, not this mod.
 

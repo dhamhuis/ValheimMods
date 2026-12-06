@@ -337,6 +337,7 @@ internal static class SupplyBehaviorTests
         var player = Reset();
         var chest = Chest(1, 0, 0, Item("$item_wood", 1));
         chest.m_nview.Owner = false;
+        chest.m_nview.Claimable = false;
         var fireplace = new Fireplace
         {
             m_fuelItem = StationDrop("Wood", "$item_wood"),

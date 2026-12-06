@@ -28,6 +28,7 @@ internal static class PatchIntegrationTests
             runner.Run(OnlyCurrentStationConversionsAreTransferred);
             runner.Run(FrostFoundryKeepsCastSelectionManual);
             runner.Run(SkipsOutputPickupAndUnavailableStations);
+            runner.Run(ClaimsRemoteOwnedStationAndStorage);
             runner.Run(RejectingStationRestoresItsStorageIngredient);
             runner.Run(EnforcesStationAndStorageRangeAndAccess);
             runner.Run(ConfiguredStorageRadiusLimitsStorageButNotStationReach);
@@ -258,9 +259,25 @@ internal static class PatchIntegrationTests
 
         station = Station(Conversion("RawMeat", "$item_raw_meat"));
         station.m_nview.Owner = false;
+        station.m_nview.Claimable = false;
         result = station.OnAddFoodSwitch(new Switch(), player, null);
         check(!result && chest.Inventory.Items[0].m_stack == 2,
             "A remote-owned cooking station was modified.");
+    }
+
+    /// <summary>A station and closed storage owned by another peer are claimed, as vanilla interactions do.</summary>
+    private static void ClaimsRemoteOwnedStationAndStorage(Action<bool, string> check)
+    {
+        var player = Reset();
+        var chest = Chest(1, 0, 0, Item("$item_raw_meat", "RawMeat", 2));
+        var station = Station(Conversion("RawMeat", "$item_raw_meat"));
+        chest.m_nview.Owner = false;
+        station.m_nview.Owner = false;
+
+        bool result = station.OnAddFoodSwitch(new Switch(), player, null);
+        check(result && station.m_nview.IsOwner() && chest.m_nview.IsOwner()
+            && station.AddedItems.Count == 1 && chest.Inventory.Items[0].m_stack == 1,
+            "A remote-owned station and its nearby storage were not claimed for the transfer.");
     }
 
     /// <summary>A rejected station insertion restores the original storage stack.</summary>
@@ -301,6 +318,7 @@ internal static class PatchIntegrationTests
 
         chest.Allowed = true;
         chest.m_nview.Owner = false;
+        chest.m_nview.Claimable = false;
         result = station.OnAddFoodSwitch(new Switch(), player, null);
         check(!result && chest.Inventory.Items[0].m_stack == 2, "Remote-owned storage was consumed.");
     }

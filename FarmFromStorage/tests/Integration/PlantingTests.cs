@@ -123,12 +123,16 @@ internal static class PlantingTests
         check(!setup.Near.m_inUse && PlacementStorageContext.Current == null, "Failed placement leaked a scope or reservation.");
     }
 
-    /// <summary>Closed, accessible, valid, locally owned storage is required; denied and busy sources are skipped.</summary>
+    /// <summary>Closed, accessible, valid, owned or claimable storage is required; denied and busy sources are skipped.</summary>
     private static void AccessBusyAndOwnershipFiltersArePreserved(Action<bool, string> check)
     {
         var exclusions = new Action<Container>[]
         {
-            container => container.m_nview.Owner = false,
+            container =>
+            {
+                container.m_nview.Owner = false;
+                container.m_nview.Claimable = false;
+            },
             container => container.m_inUse = true,
             container => container.Allowed = false,
             container => container.isActiveAndEnabled = false,
@@ -398,6 +402,7 @@ internal static class PlantingTests
         {
             check(setup.Player.HaveRequirements(setup.Piece, Player.RequirementMode.CanBuild), "Initial availability failed.");
             setup.Near.m_nview.Owner = false;
+            setup.Near.m_nview.Claimable = false;
 
             check(!setup.Player.TryPlacePiece(setup.Piece), "Changed ownership still allowed planting.");
             check(setup.Player.PlacedPieces == 0 && Count(setup.Near.Inventory, "Seed") == 2, "A stale storage plan spent seeds.");
@@ -420,6 +425,7 @@ internal static class PlantingTests
         {
             check(setup.Player.TryPlacePiece(setup.Piece), "The failure scenario did not place a plant.");
             setup.Near.m_nview.Owner = false;
+            setup.Near.m_nview.Claimable = false;
             bool threw = false;
 
             try

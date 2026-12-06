@@ -13,7 +13,7 @@ public sealed class FarmFromStoragePlugin : BaseUnityPlugin
     public const string PluginName = "FarmFromStorage";
     public const string PluginAuthor = "Hoose";
     public const string PluginGuid = "hoose.valheim.farmfromstorage";
-    public const string PluginVersion = "1.0.0";
+    public const string PluginVersion = "1.0.1";
 
     private const string StorageRadiusDescription =
         "How far, in meters, FarmFromStorage searches for storage around you (a sphere centred on your character). Allowed range: 1 to 100. Only closed storage currently owned by your client is used.";

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Fix nearby chests being ignored on multiplayer servers when another player's game was holding them. BuildFromStorage now takes over idle chests when you build, so there's no need to open and close them first; chests someone has open are never touched.
+- Ship the updated shared `ValheimMods.Common.dll`. Update every storage mod together so each folder has the same copy.
+
 ## 1.0.1
 
 - Show inventory and nearby storage counts below each Hammer build requirement, with missing-material feedback accounting for both.

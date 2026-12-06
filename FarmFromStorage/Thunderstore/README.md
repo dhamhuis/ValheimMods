@@ -23,8 +23,8 @@ By Hoose.
 - A successful placement consumes exactly the normal planting cost. Rejected placements do not spend storage materials.
 - The Cultivator tooltip shows each planting material as the required amount with `inventory:storage` on the line below, for example `5` with `10:42` below (the `5` moves up a line so the counts fit where it normally sits, and long material names stay on one line): 5 required, 10 in your inventory, 42 in nearby storage, with the counts line in yellow. A side with none is left blank (`10:` or `:42`), and with none anywhere you see just the vanilla `5`. The required amount stays white, or flashes red when inventory and storage together are short, as in vanilla.
 - Normal unlocks, growing conditions, placement restrictions, stamina and tool durability still apply.
-- Storage must be accessible, closed and currently owned by your client's network peer. Ward and personal-chest permissions are respected.
-- If an accessible chest is not being used, try opening and closing it yourself. This can transfer ownership, but ownership may change; the mod does not request ownership automatically.
+- Storage must be accessible and closed. Ward and personal-chest permissions are respected.
+- Works great on multiplayer servers too: idle nearby chests that another player's game controls are taken over when you plant, just like the game does when you open one, so there's no need to open and close chests first. A chest someone else has open is never touched.
 
 This mod supplies planting materials, not automatic harvesting. Cultivating soil, restoring grass, harvesting and plant growth are unchanged.
 

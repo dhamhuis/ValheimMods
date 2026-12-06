@@ -24,7 +24,7 @@ internal static class SupplyTransfer
 
     private static bool HasLocalOwnership(ZNetView networkView)
     {
-        return networkView.IsOwner();
+        return NetworkOwnership.TryAcquire(networkView, true);
     }
 
     internal static bool TryHandleFireplaceFuel(
@@ -56,7 +56,7 @@ internal static class SupplyTransfer
 
         if (!HasFuelSpace(ReadFireplaceFuel(fireplace), fireplace.m_maxFuel))
         {
-            bool hasStorageFuel = NearbyStorage.Find(player).Any(container =>
+            bool hasStorageFuel = NearbyStorage.Find(player, true).Any(container =>
                 TryGetInventory(container, player, out var inventory)
                 && inventory.GetAllItems().Any(item => item?.m_shared?.m_name == fuelName && item.m_stack > 0));
 
@@ -72,7 +72,7 @@ internal static class SupplyTransfer
         }
 
         bool handled = TryHandleFuelRequest(fireplace, user, null, fuelName,
-            localPlayer => TransferFireplaceFuel(fireplace, localPlayer, NearbyStorage.Find(localPlayer)),
+            localPlayer => TransferFireplaceFuel(fireplace, localPlayer, NearbyStorage.Find(localPlayer, true)),
             Localization.instance.Localize("$msg_fireadding", fuelName));
 
         if (handled)
@@ -98,7 +98,7 @@ internal static class SupplyTransfer
         string fuelName = station.m_fuelItem?.m_itemData?.m_shared?.m_name;
 
         return TryHandleFuelRequest(station, user, item, fuelName,
-            localPlayer => TransferCookingStationFuel(station, localPlayer, NearbyStorage.Find(localPlayer)));
+            localPlayer => TransferCookingStationFuel(station, localPlayer, NearbyStorage.Find(localPlayer, true)));
     }
 
     internal static bool TryHandleSmelterFuel(
@@ -114,7 +114,7 @@ internal static class SupplyTransfer
         string fuelName = smelter.m_fuelItem?.m_itemData?.m_shared?.m_name;
 
         return TryHandleFuelRequest(smelter, user, item, fuelName,
-            localPlayer => TransferSmelterFuel(smelter, localPlayer, NearbyStorage.Find(localPlayer)));
+            localPlayer => TransferSmelterFuel(smelter, localPlayer, NearbyStorage.Find(localPlayer, true)));
     }
 
     internal static bool TryHandleSmelterInput(
@@ -147,7 +147,7 @@ internal static class SupplyTransfer
             return false;
         }
 
-        var sources = NearbyStorage.Find(player);
+        var sources = NearbyStorage.Find(player, true);
         bool hasStorageInput = HasAccessibleSmelterInput(smelter, player, sources);
 
         if (!ReadyToCheck(_inputChecks, smelter))
@@ -634,7 +634,7 @@ internal static class SupplyTransfer
     {
         inventory = null;
 
-        if (!NearbyStorage.IsAccessible(container, player) || !container.IsOwner())
+        if (!NearbyStorage.IsAccessible(container, player) || !NetworkOwnership.TryAcquire(container.m_nview, true))
         {
             return false;
         }

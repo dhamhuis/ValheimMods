@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+- Fix racks, ovens and Fermenters not using storage on multiplayer servers when another player's game was holding the station or nearby chests. CookFromStorage now takes over idle stations and chests when you use them, like vanilla cooking does; chests someone has open are never touched.
+- Ship the updated shared `ValheimMods.Common.dll`. Update every storage mod together so each folder has the same copy.
+
 ## 1.0.2
 
 - Show inventory and nearby storage counts below cooking recipe requirements, with shortage feedback accounting for both.

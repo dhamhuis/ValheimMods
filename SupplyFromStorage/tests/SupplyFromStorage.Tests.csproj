@@ -18,6 +18,7 @@
     <Compile Include="..\src\ProcessorInputSelection.cs" Link="Production\ProcessorInputSelection.cs" />
     <Compile Include="..\src\ProcessorInputPreview.cs" Link="Production\ProcessorInputPreview.cs" />
     <Compile Include="..\src\NearbyStorage.cs" Link="Production\NearbyStorage.cs" />
+    <Compile Include="..\src\NetworkOwnership.cs" Link="Production\NetworkOwnership.cs" />
     <Compile Include="..\src\SupplyTransfer.cs" Link="Production\SupplyTransfer.cs" />
     <Compile Include="..\src\*Patch.cs" Link="Production\%(Filename)%(Extension)" />
     <ProjectReference Include="..\..\tests\ValheimMods.Testing\ValheimMods.Testing.csproj" />

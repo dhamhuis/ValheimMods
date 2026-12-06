@@ -45,7 +45,7 @@ internal static class CookingTransfer
             return false;
         }
 
-        var sources = NearbyStorage.Find(player);
+        var sources = NearbyStorage.Find(player, true);
         var result = TransferOneIngredient(station, player, sources);
 
         if (result == TransferResult.NeedsFire || result == TransferResult.Full)
@@ -170,13 +170,14 @@ internal static class CookingTransfer
         return transferred ? TransferResult.Transferred : TransferResult.Failed;
     }
 
-    internal static bool CanUse(CookingStation station, Player player)
+    internal static bool CanUse(CookingStation station, Player player, bool interaction = true)
     {
         return station != null && station.isActiveAndEnabled && station.m_nview != null
             && station.m_name != "$piece_frostfoundry"
-            && station.m_nview.IsValid() && station.m_nview.IsOwner()
+            && station.m_nview.IsValid()
             && player != null
-            && (station.transform.position - player.transform.position).sqrMagnitude <= StorageRange.StationReach * StorageRange.StationReach;
+            && (station.transform.position - player.transform.position).sqrMagnitude <= StorageRange.StationReach * StorageRange.StationReach
+            && NetworkOwnership.TryAcquire(station.m_nview, interaction);
     }
 
     internal enum TransferResult

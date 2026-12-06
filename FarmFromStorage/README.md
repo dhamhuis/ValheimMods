@@ -7,9 +7,9 @@ Every plantable piece available in your Cultivator menu uses its normal resource
 ## Storage rules
 
 - The default radius is **20 meters**, configurable from 1 to 100 meters, in a sphere centered on your character.
-- Storage must be accessible, closed, and currently owned by your client's network peer. Access permission alone does not establish ownership.
-- If an accessible chest is not used, try opening and closing it yourself. This can transfer ownership, but ownership may change later; the mod does not request it automatically.
-- Personal-chest and ward permissions remain in effect. Busy, invalid, remote-owned, and out-of-range containers are skipped.
+- Storage must be accessible and closed.
+- Works great on multiplayer servers too. Valheim hands each chest to whichever player loaded the area first; FarmFromStorage takes over idle nearby chests when you plant, just like the game does when you open one, so there's no need to open and close chests first.
+- Personal-chest and ward permissions remain in effect. Busy, invalid, out-of-range containers and chests someone else has open are skipped.
 - Normal material discovery, biome/soil/spacing restrictions, stamina, durability, and no-cost modes remain vanilla. Storage does not unlock unknown plants or make unsuitable growing conditions valid.
 - The Cultivator tooltip shows each planting material as the required amount with `inventory:storage` on the line below, for example `5` with `10:42` below (the `5` moves up a line so the counts fit where it normally sits, and long material names stay on one line): 5 required, 10 in your inventory, 42 in nearby storage, with the counts line in yellow. A side with none is left blank (`10:` or `:42`), and with none anywhere you see just the vanilla `5`. The required amount stays white, or flashes red when inventory and storage together are short, as in vanilla.
 - Cultivating soil and restoring grass keep their normal behavior. Harvesting, crop growth, tool crafting/repair, and Hammer building are outside this mod's scope.

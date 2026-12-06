@@ -877,6 +877,17 @@ Added 2026-11-18 after the user asked for vanilla-like held E; extended the same
 - [ ] H.6: Fill a station while holding: the game's full message appears once and insertion stops until release. Opening inventory/F8 while holding silently stops it (no message); release and press E to resume. Opening a chest with E shows no station message.
 - [ ] H.7: With no accepted item in inventory or nearby storage, press E at a supported station. Expected: vanilla's normal no-items message (Stone Oven/racks: the vanilla no-cookable message). With accepted items present but all set to **Never auto-add**, expected: `Items set to Never auto-add (F8)`.
 
+## Remote-ownership checkpoint - passed 2026-12-05
+
+Report: on the user's dedicated server the kiln/smelter F8 preview disappeared and E did nothing with accepted items in inventory, while the same build worked in a local world. A temporary trace build showed the stations and nearby chests were owned by another connected player (Scooptoot) who loaded the area first. Supply now claims non-owned stations and closed accessible containers via `ZNetView.ClaimOwnership()` and falls back to vanilla E when a claim fails. Hover/preview claims of the same object are throttled to once per 2 seconds; explicit E interactions and transfers always claim. That bypass fixed a first-press "no processable items" message seen after returning to the base, when storage ownership had reverted inside the throttle window.
+
+- [x] R.1: On the dedicated server, hovering the kiln and smelter inputs claimed them from the other player and showed the F8 preview with storage counts.
+- [x] R.2: E inserted Wood into the kiln and SilverOre into the smelter from storage (`Added ore` logged).
+- [x] R.3: Travel out of range and return; the preview and storage insertion still work.
+- [x] R.3a: Interaction-bypass build: the first E press at a smelter with SilverOre only in storage inserts it after the remote-ownership fix.
+- [x] R.3b: Interaction-bypass build: travel out of range, return, and the first E press with SilverOre only in storage inserts it at each smelter.
+- [ ] R.4 (two players): While another player uses a station, neither player's E stalls and no open chest is consumed.
+
 ## Future-run notes
 
 - Date/build/profile:

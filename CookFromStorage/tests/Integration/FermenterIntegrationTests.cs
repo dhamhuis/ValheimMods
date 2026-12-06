@@ -203,6 +203,7 @@ internal static class FermenterIntegrationTests
 
         chest.m_inUse = false;
         chest.m_nview.Owner = false;
+        chest.m_nview.Claimable = false;
         check(!station.Interact(player, false, false), "Remote-owned storage was consumed.");
 
         chest.m_nview.Owner = true;
@@ -218,6 +219,7 @@ internal static class FermenterIntegrationTests
         var chest = Chest(1, 0, 0, Item("$item_meadbase", "MeadBaseHealthMinor", 2));
         var station = Station();
         station.m_nview.Owner = false;
+        station.m_nview.Claimable = false;
         check(!station.Interact(player, false, false), "A remote-owned station loaded from storage.");
 
         station.m_nview.Owner = true;
@@ -314,6 +316,7 @@ internal static class FermenterIntegrationTests
         var item = Item("$item_meadbase", "MeadBaseHealthMinor", 2);
         var chest = Chest(1, 0, 0, item);
         var station = Station();
+        chest.m_nview.Claimable = false;
         station.OnUpdateCover = () => chest.m_nview.Owner = false;
 
         bool result = station.Interact(player, false, false);
@@ -344,6 +347,7 @@ internal static class FermenterIntegrationTests
         var item = Item("$item_meadbase", "MeadBaseHealthMinor", 2);
         var chest = Chest(1, 0, 0, item);
         var station = Station();
+        station.m_nview.Claimable = false;
         station.OnUpdateCover = () => station.m_nview.Owner = false;
 
         bool result = station.Interact(player, false, false);

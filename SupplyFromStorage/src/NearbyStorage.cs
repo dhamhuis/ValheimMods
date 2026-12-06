@@ -38,7 +38,7 @@ internal static class NearbyStorage
         return ContainerRegistry.IsAccessible(container, player, Radius);
     }
 
-    internal static List<Container> Find(Player player)
+    internal static List<Container> Find(Player player, bool interaction = false)
     {
         var result = new List<Container>();
 
@@ -51,7 +51,7 @@ internal static class NearbyStorage
 
         foreach (var container in _registry.Containers)
         {
-            if (!IsAccessible(container, player) || !container.IsOwner())
+            if (!IsAccessible(container, player) || !NetworkOwnership.TryAcquire(container.m_nview, interaction))
             {
                 continue;
             }

@@ -44,11 +44,11 @@ internal sealed class PlacementStorageRegistry
             && ContainerRegistry.IsAccessible(container, player, radius, allowReserved);
     }
 
-    internal List<Container> Find(Player player, float radius)
+    internal List<Container> Find(Player player, float radius, bool interaction = false)
     {
         radius = StorageRange.Clamp(radius);
 
-        if (_cached != null && _frame == Time.frameCount && _player == player
+        if (!interaction && _cached != null && _frame == Time.frameCount && _player == player
             && _position == player.transform.position && _radius == radius)
         {
             return _cached;
@@ -59,7 +59,10 @@ internal sealed class PlacementStorageRegistry
 
         foreach (var container in _registry.Containers)
         {
-            if (!IsAccessible(container, player, radius, false))
+            // Open containers are excluded before claiming; closed remote ones are claimed as vanilla interactions do.
+            if (!ContainerRegistry.IsAccessible(container, player, radius, false)
+                || !PlacementOwnership.TryAcquire(container.m_nview, interaction)
+                || !IsAccessible(container, player, radius, false))
             {
                 continue;
             }

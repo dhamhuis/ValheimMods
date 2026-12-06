@@ -93,15 +93,15 @@ Use a second player and a disposable shared world. Both players need the plugin 
 
 - [ ] Put exactly K wood in one shared chest, with no other usable wood nearby or in your inventory.
 - [ ] Have the second player open the chest and keep it open while you attempt to build. Confirm the busy chest is not used and no materials are consumed.
-- [ ] Have the second player close the chest. Try building and record whether it succeeds and the resulting counts.
-- [ ] Reset the chest to K wood. Open and close it yourself, then attempt the build. Record whether it succeeds and the resulting counts.
-- [ ] Check that no attempt duplicated or unexpectedly lost materials. Opening a chest does not guarantee local ownership; record any unexpected inability to use it and retain the log.
+- [ ] Have the second player close the chest. Without opening it yourself, try building. From 1.0.2 the idle chest should be claimed and supply the piece; record the resulting counts.
+- [ ] Reset the chest to K wood, have the second player open and close it again, then attempt the build. Record whether it succeeds and the resulting counts.
+- [ ] Check that no attempt duplicated or unexpectedly lost materials. Record any unexpected inability to use an idle chest and retain the log.
 
 ## 12. Multiplayer permissions
 
 - [ ] Set up a personal chest or ward that denies your character access. Put the only K wood available inside it.
 - [ ] Attempt to build. Confirm the protected storage is not used and its contents remain unchanged.
-- [ ] Restore access, open and close the chest yourself, and retry. Record whether it can now supply the piece; it must also be closed, in range, and locally owned.
+- [ ] Restore access and retry without opening the chest. Record whether it can now supply the piece; it must also be closed and in range.
 
 ## 13. Competing players
 
@@ -136,3 +136,12 @@ The earlier checked results apply to the standalone implementation, not the late
 - [ ] Repeat tests 1-10 above against this build, recording fresh results without treating the older checked boxes as new evidence.
 - [ ] Enable FarmFromStorage and follow its [companion compatibility steps](../FarmFromStorage/TESTING.md#13-updated-buildfromstorage-compatibility), including independent radii and tool switching.
 - [ ] Repeat applicable multiplayer tests and record all untested scenarios before packaging.
+
+## Remote-ownership checkpoint - passed 2026-12-05 (1.0.2)
+
+Shared placement engine change: closed accessible storage owned by another connected player is now claimed with `ZNetView.ClaimOwnership()` (requirement display throttled per chest to once per 2 seconds; placement clicks immediate), so opening and closing chests first is no longer needed. Open chests are skipped. Stub tests pass; the user confirmed it works live on their dedicated server.
+
+- [x] B.1: On a dedicated server, after another player loaded the base first, equip the Hammer without opening any chest: the build tooltip shows nearby storage counts.
+- [x] B.2: Place a piece whose material is only in nearby storage; it is placed and the material is removed from storage once.
+- [ ] B.3: Travel out of range, return, and repeat B.2.
+- [ ] B.4 (two players): While another player has a nearby chest open, it is not consumed.

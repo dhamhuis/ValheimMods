@@ -69,6 +69,7 @@ internal static class InputSelectionIntegrationTests
         player.HoverObject.ParentComponents = new Component[] { brew };
         check(CookingInputPreview.GetStation(player) == brew, "Fermenter did not expose its picker.");
         brew.m_nview.Owner = false;
+        brew.m_nview.Claimable = false;
         check(CookingInputPreview.GetStation(player) == null, "Remote-owned Fermenter exposed editable input.");
     }
 
@@ -85,6 +86,7 @@ internal static class InputSelectionIntegrationTests
         var chest = Chest(1, 0, 0, Item("$item_raw_meat", "RawMeat", 4));
         var remote = Chest(2, 0, 0, Item("$item_raw_meat", "RawMeat", 20));
         remote.m_nview.Owner = false;
+        remote.m_nview.Claimable = false;
         var snapshot = CookingInputPreview.Read(player);
         check(snapshot.Items.Count == 2 && snapshot.Items[0].Item.name == "RawMeat"
             && snapshot.Items[0].InventoryCount == 0 && snapshot.Items[0].StorageCount == 4
@@ -281,6 +283,7 @@ internal static class InputSelectionIntegrationTests
             "Another station did not restart the hold with its Auto choice.");
         Arm(other, "RawMeat,NeckTail|", "RawMeat");
         chest.m_nview.Owner = false;
+        chest.m_nview.Claimable = false;
         check(!Use(other, player) && raw.m_stack == 2, "Remote-owned source was consumed.");
         chest.m_nview.Owner = true;
         Arm(other, "RawMeat,NeckTail|", "RawMeat");
@@ -329,6 +332,7 @@ internal static class InputSelectionIntegrationTests
         {
             brew.m_hasRoof = true;
             brew.m_nview.Owner = false;
+            brew.m_nview.Claimable = false;
         };
         check(!Use(brew, player) && item.m_stack == 2 && brew.AddedItems == 0,
             "Ownership change during cover refresh consumed a base.");

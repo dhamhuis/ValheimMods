@@ -19,6 +19,7 @@ internal static class PiecePlacementTests
         {
             runner.Run(StorageMaterialsAreScopedAndConsumedInventoryFirst);
             runner.Run(UnownedAndOutOfRangeStorageCannotMeetCosts);
+            runner.Run(ClosedRemoteStorageIsClaimedForPlacement);
             runner.Run(DuplicateRequirementsCannotDoubleSpendStorage);
             runner.Run(NoPlacementCostDoesNotConsumeStorage);
             runner.Run(FreeBuildDoesNotReserveOrConsumeStorage);
@@ -59,6 +60,7 @@ internal static class PiecePlacementTests
     {
         var setup = CreateSetup();
         setup.Near.m_nview.Owner = false;
+        setup.Near.m_nview.Claimable = false;
         setup.Far.transform.position = new Vector3(21f, 0f, 0f);
         AddItem(setup.Near.Inventory, "Stone", 10);
         AddItem(setup.Far.Inventory, "Stone", 10);
@@ -66,6 +68,35 @@ internal static class PiecePlacementTests
 
         check(!setup.Player.HaveRequirements(setup.Piece, Player.RequirementMode.CanBuild), "Unowned or out-of-range storage satisfied a build cost.");
         check(setup.Player.Inventory.CountItems("Stone", -1, true) == 0, "Storage was counted outside the scoped requirement check.");
+    }
+
+    /// <summary>
+    /// Closed storage owned by another peer is claimed, and a placement click reclaims it inside the background
+    /// throttle window; storage another player has open is never claimed.
+    /// </summary>
+    private static void ClosedRemoteStorageIsClaimedForPlacement(Action<bool, string> check)
+    {
+        var setup = CreateSetup();
+        setup.Near.m_nview.Owner = false;
+        setup.Far.m_nview.Owner = false;
+        setup.Far.m_nview.Zdo.Busy = 1;
+        AddItem(setup.Near.Inventory, "Stone", 1);
+        AddItem(setup.Far.Inventory, "Stone", 5);
+        setup.Piece.m_resources = [Requirement("Stone", 1)];
+
+        check(setup.Player.HaveRequirements(setup.Piece, Player.RequirementMode.CanBuild) && setup.Near.m_nview.IsOwner(),
+            "Closed remote storage was not claimed for the requirement display.");
+        check(!setup.Far.m_nview.IsOwner(), "Storage open by another player was claimed.");
+
+        setup.Near.m_nview.Owner = false;
+        Time.frameCount++;
+        setup.Player.UpdatePlacement(true, 0f);
+
+        check(setup.Player.PlacedPieces == 1 && setup.Near.m_nview.IsOwner()
+            && setup.Near.GetInventory().CountItems("Stone", -1, true) == 0,
+            "A placement click did not reclaim storage inside the background throttle window.");
+        check(!setup.Far.m_nview.IsOwner() && setup.Far.GetInventory().CountItems("Stone", -1, true) == 5,
+            "Storage open by another player was claimed or consumed.");
     }
 
     /// <summary>Duplicate resources are allocated once and insufficient totals block placement without spending.</summary>

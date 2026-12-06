@@ -1,8 +1,12 @@
 public class ZDO
 {
+    public const long LocalSessionId = 1;
+
     public int Busy { get; set; }
 
     public float Fuel { get; set; }
+
+    public long OwnerId { get; set; } = LocalSessionId;
 
     public int GetInt(int key, int fallback) => key == ZDOVars.s_inUse ? Busy : fallback;
 

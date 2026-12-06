@@ -44,14 +44,14 @@ internal static class CookingInputSelection
 
     internal static string DefaultPreferences(Component station) => string.Join(",", Inputs(station).Select(item => item.name)) + "|";
 
-    internal static bool CanUse(Component station, Player player)
+    internal static bool CanUse(Component station, Player player, bool interaction = true)
     {
         return station switch
         {
-            CookingStation cooking => CookingTransfer.CanUse(cooking, player)
-                && PrivateArea.CheckAccess(cooking.transform.position, 0f, false, false),
-            Fermenter fermenter => FermenterTransfer.CanUse(fermenter, player)
-                && PrivateArea.CheckAccess(fermenter.transform.position, 0f, false, false),
+            CookingStation cooking => PrivateArea.CheckAccess(cooking.transform.position, 0f, false, false)
+                && CookingTransfer.CanUse(cooking, player, interaction),
+            Fermenter fermenter => PrivateArea.CheckAccess(fermenter.transform.position, 0f, false, false)
+                && FermenterTransfer.CanUse(fermenter, player, interaction),
             _ => false
         };
     }
@@ -70,6 +70,19 @@ internal static class CookingInputSelection
 
         if ((station is CookingStation cooking && cooking.HaveDoneItem())
             || (station is Fermenter fermenter && fermenter.GetStatus() != Fermenter.Status.Empty))
+        {
+            return false;
+        }
+
+        // A rejected claim leaves no session; vanilla routes the input through the current owner.
+        var networkView = station switch
+        {
+            CookingStation cookingTarget => cookingTarget.m_nview,
+            Fermenter fermenterTarget => fermenterTarget.m_nview,
+            _ => null
+        };
+
+        if (!NetworkOwnership.TryAcquire(networkView, true))
         {
             return false;
         }
@@ -105,7 +118,7 @@ internal static class CookingInputSelection
             }
         }
 
-        var sources = NearbyStorage.Find(player);
+        var sources = NearbyStorage.Find(player, true);
         var inputs = Inputs(station);
         var available = inputs.Where(item => player.IsMaterialKnown(item.m_itemData.m_shared.m_name))
             .Select(item => item.name)

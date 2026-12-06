@@ -88,6 +88,12 @@ internal static class ProcessorInputSelection
             return false;
         }
 
+        // A rejected claim leaves no session; vanilla routes the input through the current owner.
+        if (!NetworkOwnership.TryAcquire(station.m_nview, true))
+        {
+            return false;
+        }
+
         if (!Session.CanInsert || !ReferenceEquals(Session.Context, station))
         {
             return true;
@@ -100,7 +106,7 @@ internal static class ProcessorInputSelection
             return true;
         }
 
-        var sources = NearbyStorage.Find(player);
+        var sources = NearbyStorage.Find(player, true);
         var available = (station.m_conversion ?? Enumerable.Empty<Smelter.ItemConversion>())
             .Where(conversion => conversion?.m_from != null)
             .Select(conversion => conversion.m_from.name)

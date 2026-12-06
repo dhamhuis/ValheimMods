@@ -7,7 +7,7 @@ namespace SupplyFromStorage;
 
 internal static class ProcessorInputPreview
 {
-    internal static Smelter GetStation(Player player)
+    internal static Smelter GetStation(Player player, bool interaction = false)
     {
         if (player == null || player.GetInventory() == null)
         {
@@ -20,11 +20,12 @@ internal static class ProcessorInputPreview
         if (station == null || !ProcessorInputSelection.Supports(station.m_name)
             || (!SupplyFromStoragePlugin.InputSelectionEnabled && station.m_name != "$piece_charcoalkiln")
             || !station.isActiveAndEnabled
-            || station.m_nview == null || !station.m_nview.IsValid() || !station.m_nview.IsOwner()
+            || station.m_nview == null || !station.m_nview.IsValid()
             || station.m_addOreSwitch == null || hover.GetComponentInParent<Switch>() != station.m_addOreSwitch
             || station.m_conversion == null
             || (station.transform.position - player.transform.position).sqrMagnitude > StorageRange.StationReach * StorageRange.StationReach
-            || !PrivateArea.CheckAccess(station.transform.position, 0f, false, false))
+            || !PrivateArea.CheckAccess(station.transform.position, 0f, false, false)
+            || !NetworkOwnership.TryAcquire(station.m_nview, interaction))
         {
             return null;
         }

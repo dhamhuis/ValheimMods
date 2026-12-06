@@ -17,6 +17,7 @@ internal static class PlacementCostPlanPatch
             return true;
         }
 
+        context.ClaimContainers();
         var plan = PlacementResourcePlan.Create(context, piece.m_resources, 0, -1, 1);
 
         if (plan == null)

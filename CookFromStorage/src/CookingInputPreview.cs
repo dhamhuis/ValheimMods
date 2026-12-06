@@ -6,7 +6,7 @@ namespace CookFromStorage;
 
 internal static class CookingInputPreview
 {
-    internal static Component GetStation(Player player)
+    internal static Component GetStation(Player player, bool interaction = false)
     {
         if (player == null || player.GetInventory() == null || !CookFromStoragePlugin.InputSelectionEnabled)
         {
@@ -35,7 +35,7 @@ internal static class CookingInputPreview
             station = cooking;
         }
 
-        return CookingInputSelection.Supports(station) && CookingInputSelection.CanUse(station, player) ? station : null;
+        return CookingInputSelection.Supports(station) && CookingInputSelection.CanUse(station, player, interaction) ? station : null;
     }
 
     internal static InputPreviewSnapshot Read(Player player)
@@ -53,7 +53,7 @@ internal static class CookingInputPreview
             .Select(item => new InputPreviewItem(
                 item,
                 InputPreviewItem.Count(player.GetInventory(), item.name),
-                sources.Where(source => StorageInputTransfer.TryGetInventory(source, player, out _))
+                sources.Where(source => StorageInputTransfer.TryGetInventory(source, player, out _, false))
                     .Sum(source => InputPreviewItem.Count(source.GetInventory(), item.name)))).ToArray();
 
         return new InputPreviewSnapshot(station, CookingInputSelection.StationType(station), items);

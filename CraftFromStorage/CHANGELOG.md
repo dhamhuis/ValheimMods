@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Ship the updated shared `ValheimMods.Common.dll` used by all current storage mods. Update every storage mod together so each folder has the same copy. No CraftFromStorage behavior changes.
+
 ## 1.0.1
 
 - Show inventory and nearby storage counts below crafting and upgrade requirements, with shortage feedback accounting for both.

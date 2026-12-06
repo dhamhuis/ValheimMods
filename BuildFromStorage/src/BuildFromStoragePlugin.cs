@@ -12,7 +12,7 @@ public sealed class BuildFromStoragePlugin : BaseUnityPlugin
     public const string PluginName = "BuildFromStorage";
     public const string PluginAuthor = "Hoose";
     public const string PluginGuid = "hoose.valheim.buildfromstorage";
-    public const string PluginVersion = "1.0.1";
+    public const string PluginVersion = "1.0.2";
 
     private const string StorageRadiusDescription =
         "How far, in meters, BuildFromStorage searches for storage around you (a sphere centred on your character). Allowed range: 1 to 100. Only closed storage currently owned by your client is used.";

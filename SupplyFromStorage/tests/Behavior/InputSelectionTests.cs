@@ -48,6 +48,8 @@ internal static class InputSelectionTests
         runner.Run(FreshDefaultsChooseAvailableInputsInRequestedPriority);
         runner.Run(CrossStationHoldRestartsWithAutomaticChoice);
         runner.Run(UnsupportedStationsRemainLegacy);
+        runner.Run(RemotelyOwnedStationAndStorageAreClaimed);
+        runner.Run(ContainerOpenedByAnotherPlayerIsNotClaimed);
     }
 
     private static void PreferencesRoundTripAndPreserveUnknownTypes(Action<bool, string> check)
@@ -306,6 +308,7 @@ internal static class InputSelectionTests
         PrivateArea.Allowed = true;
         Select(station, null);
         station.m_nview.Owner = false;
+        station.m_nview.Claimable = false;
         SupplyTransfer.TryHandleSmelterInput(station, player, null, out bool remote);
         check(!remote && wood.m_stack == 3, "Non-owner insertion consumed an item.");
     }
@@ -328,6 +331,7 @@ internal static class InputSelectionTests
         var (player, station) = Setup("Wood|");
         var remote = SupplyTestSetup.Chest(1, 0, 0, Item("Wood", 3));
         remote.m_nview.Owner = false;
+        remote.m_nview.Claimable = false;
         var busy = SupplyTestSetup.Chest(2, 0, 0, Item("Wood", 4));
         busy.m_inUse = true;
         var distant = SupplyTestSetup.Chest(21, 0, 0, Item("Wood", 5));
@@ -384,6 +388,63 @@ internal static class InputSelectionTests
         check(!SupplyTransfer.TryHandleSmelterInput(station, player, null, out _), "Disabled selection changed legacy inventory behavior.");
     }
 
+    private static void RemotelyOwnedStationAndStorageAreClaimed(Action<bool, string> check)
+    {
+        _stationType = "$piece_charcoalkiln";
+        var (player, station) = Setup("Wood|");
+        station.m_addOreSwitch = new Switch();
+        player.HoverObject = new GameObject { ParentComponents = new Component[] { station, station.m_addOreSwitch } };
+
+        // Another connected player loaded the area first and kept the station; the dedicated server kept the chest.
+        station.m_nview.Owner = false;
+        station.m_nview.Zdo.OwnerId = 42;
+        var chest = SupplyTestSetup.Chest(1, 0, 0, Item("Wood", 3));
+        chest.m_nview.Owner = false;
+        chest.m_nview.Zdo.OwnerId = 99;
+
+        var snapshot = ProcessorInputPreview.Read(player);
+        check(snapshot != null && snapshot.Items.Single(entry => entry.Item.name == "Wood").StorageCount == 3,
+            "Remotely owned station or storage hid the input preview.");
+        check(station.m_nview.IsOwner() && chest.m_nview.IsOwner(), "Remotely owned station or storage was not claimed.");
+        check(SupplyTransfer.TryHandleSmelterInput(station, player, null, out bool result) && result
+            && station.LastInput == "Wood" && chest.Inventory.Items[0].m_stack == 2,
+            "Claimed station did not accept storage input.");
+
+        // The other player takes the station back; it is not reclaimed until the throttle expires.
+        station.m_nview.Owner = false;
+        station.m_nview.Zdo.OwnerId = 42;
+        Time.realtimeSinceStartup = 1f;
+        check(ProcessorInputPreview.GetStation(player) == null && station.m_nview.Zdo.OwnerId == 42,
+            "A station was reclaimed immediately after another player took it back.");
+
+        // Storage lost right after the preview claimed it is still claimed by an explicit E interaction.
+        chest.m_nview.Owner = false;
+        chest.m_nview.Zdo.OwnerId = 42;
+        check(!NearbyStorage.Find(player).Contains(chest), "Hover preview reclaimed storage inside the throttle window.");
+        check(NearbyStorage.Find(player, true).Contains(chest) && chest.m_nview.IsOwner(),
+            "An E interaction did not reclaim storage inside the throttle window.");
+        Time.realtimeSinceStartup = 3f;
+        check(ProcessorInputPreview.GetStation(player) == station && station.m_nview.IsOwner(),
+            "A station was not reclaimed after the throttle expired.");
+    }
+
+    private static void ContainerOpenedByAnotherPlayerIsNotClaimed(Action<bool, string> check)
+    {
+        _stationType = "$piece_charcoalkiln";
+        var (player, station) = Setup("Wood|");
+        station.m_addOreSwitch = new Switch();
+        player.HoverObject = new GameObject { ParentComponents = new Component[] { station, station.m_addOreSwitch } };
+        var chest = SupplyTestSetup.Chest(1, 0, 0, Item("Wood", 3));
+        chest.m_nview.Owner = false;
+        chest.m_nview.Zdo.OwnerId = 42;
+        chest.m_nview.Zdo.Busy = 1;
+
+        var snapshot = ProcessorInputPreview.Read(player);
+        check(snapshot != null && snapshot.Items.Single(entry => entry.Item.name == "Wood").StorageCount == 0,
+            "A container open by another player was counted.");
+        check(!chest.m_nview.IsOwner() && chest.m_nview.Zdo.OwnerId == 42 && chest.Inventory.Items[0].m_stack == 3,
+            "A container open by another player was claimed or consumed.");
+    }
     private static (Player Player, Smelter Station) Setup(string preferences)
     {
         var player = SupplyTestSetup.Reset();

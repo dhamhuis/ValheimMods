@@ -17,6 +17,7 @@
     <Compile Include="..\src\CookingInputSelection.cs" Link="Production\CookingInputSelection.cs" />
     <Compile Include="..\src\CookingInputPreview.cs" Link="Production\CookingInputPreview.cs" />
     <Compile Include="..\src\NearbyStorage.cs" Link="Production\NearbyStorage.cs" />
+    <Compile Include="..\src\NetworkOwnership.cs" Link="Production\NetworkOwnership.cs" />
     <Compile Include="..\src\ContainerCreatedPatch.cs" Link="Production\ContainerCreatedPatch.cs" />
     <Compile Include="..\src\ContainerDestroyedPatch.cs" Link="Production\ContainerDestroyedPatch.cs" />
     <Compile Include="..\src\CookingStationPatch.cs" Link="Production\CookingStationPatch.cs" />

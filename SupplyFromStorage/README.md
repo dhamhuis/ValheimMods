@@ -21,7 +21,7 @@ Fireplace and fuel-switch requests check storage before vanilla reports missing 
 
 A full fire reports that no more fuel can be added when accessible storage has its fuel, even if your inventory is empty. No storage fuel is consumed; if neither inventory nor accessible storage has fuel, vanilla's missing-fuel message remains.
 
-For safety, SupplyFromStorage transfers only when the local client owns both the source container and the machine. It does not request ownership, open containers, or modify remote-owned inventories. As a result, storage owned by another player is skipped until normal gameplay gives the local client ownership.
+Works great on multiplayer servers too. Valheim hands each machine and chest to whichever player loaded the area first, so a friend who logged in before you may "hold" your kiln even when they are far away. SupplyFromStorage takes over the machine and nearby chests when you use them, just like the game does when you light a fire or use a cooking station, so your E press and F8 preview work wherever your friends are. A chest someone else has open is never taken or touched, and the mod will not snatch a machine straight back from a player who has just used it.
 
 CraftFromStorage and SupplyFromStorage have separate plugins and do not share transfer hooks. CraftFromStorage patches recipe checks and string-based inventory consumption; SupplyFromStorage patches only the machine's E-action callbacks, and supplies from storage only if vanilla did not already handle that action from player inventory. It removes a specific item from its source container and invokes the machine's vanilla fuel/input RPC only when the local client owns it. These distinct hooks avoid double insertion through CraftFromStorage's crafting hooks. Disable other mods that automate the same machine inputs.
 
@@ -76,7 +76,7 @@ With `Input selection/Enabled` disabled, the original **non-consuming Charcoal K
 - The grid displays discovered kiln inputs with separate inventory and eligible-storage counts. Discovered unavailable types remain visible but disabled. Counts and discovery filtering refresh four times per second while open. This preview-only mode does not restrict legacy E insertion.
 - Click an available type or use keyboard Left/Right or controller D-pad Left/Right to highlight it. Close with Escape, controller B/Menu, F8 or the Close button.
 - Movement/look and normal player interactions are blocked while open. After closing, held use/attack/cancel controls must be released before gameplay input resumes.
-- The preview requires local ownership of the kiln and counted containers, normal storage access and the configured storage radius. It closes when the target becomes invalid or the local player dies, teleports or disconnects. Open it using the configured keyboard key.
+- The preview takes over the hovered machine and counted containers as described above, and requires normal storage access and the configured storage radius. It closes when the target becomes invalid or the local player dies, teleports or disconnects. Open it using the configured keyboard key.
 
 ## Development
 

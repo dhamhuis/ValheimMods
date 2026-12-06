@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4
+
+- Fix the F8 preview and storage supply doing nothing on multiplayer servers when another player's game was holding your kiln, smelter or nearby chests. SupplyFromStorage now takes over idle machines and chests when you use them, like vanilla does; chests someone has open are never touched.
+- Fix an occasional "no processable items" message on the first E press after returning to your base.
+- Ship the updated shared `ValheimMods.Common.dll`. Update every storage mod together so each folder has the same copy.
+
 ## 1.0.3
 
 - Ship the updated shared `ValheimMods.Common.dll` used by all current storage mods. Update every storage mod together so each folder has the same copy. No SupplyFromStorage behavior changes.

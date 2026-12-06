@@ -94,11 +94,11 @@ Entry __________; resource/cost __________; required growing conditions ________
 ## 9. Busy storage, ownership and permissions
 
 - [ ] Using a second player, put the only K materials in a chest and have that player keep it open. Attempt planting; confirm no consumption from the busy chest.
-- [ ] Have the second player close it, then attempt planting without opening it yourself. Record availability and counts; a remote-owned chest may remain ineligible.
-- [ ] Open and close the chest yourself, retry, and record whether it supplies the plant. Confirm no duplication or unexplained loss; ownership can change.
+- [ ] Have the second player close it, then attempt planting without opening it yourself. From 1.0.1 the idle chest should be claimed and supply the plant; record availability and counts.
+- [ ] Plant again and confirm no duplication or unexplained loss.
 - [ ] Repeat with a personal chest denying your player access. Confirm protected items are not counted or consumed.
 - [ ] Repeat with a ward denying access. Confirm no planting from the protected chest.
-- [ ] Restore permissions and close the chest, retry, and confirm the eligible chest can supply planting when locally owned.
+- [ ] Restore permissions and close the chest, retry, and confirm the eligible chest can supply planting.
 
 ## 10. Container lifecycle
 
@@ -191,3 +191,11 @@ Install the current build of every storage mod with identical common DLLs. The e
 - **2026-11-26 final single-player results:** the tester confirmed Hammer building with BuildFromStorage, rejection after storage depletion, unrelated seeds not satisfying a plant, and single-player save/reload. Multiplayer and controller scenarios were not performed and remain untested.
 - **2026-11-26 companion mods:** the tester ran all storage mods together and reported they work fine.
 - **2026-11-26 old BuildFromStorage:** with the committed older BuildFromStorage DLL and current common DLLs, FarmFromStorage logged the explicit older-BuildFromStorage InvalidOperationException and did not register; other plugins loaded. Hammer building and Cultivator planting from storage still worked because the old BuildFromStorage scopes every placement tool, which is the competing behavior the guard prevents. The current BuildFromStorage DLL was then restored.
+
+## Remote-ownership checkpoint - passed 2026-12-05 (1.0.1)
+
+Shared placement engine change (see BuildFromStorage 1.0.2): closed accessible storage owned by another connected player is claimed when planting, without opening it first. Open chests are skipped. Stub tests pass; the user confirmed it works live on their dedicated server.
+
+- [x] F.1: On a dedicated server, after another player loaded the base first, equip the Cultivator without opening any chest: the tooltip shows nearby storage counts.
+- [x] F.2: Plant using seeds only in nearby storage; the plant is placed and one seed is removed from storage.
+- [ ] F.3 (two players): While another player has the seed chest open, it is not consumed.

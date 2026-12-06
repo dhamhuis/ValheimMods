@@ -24,7 +24,7 @@ internal static class FermenterTransfer
             return false;
         }
 
-        foreach (var container in NearbyStorage.Find(player))
+        foreach (var container in NearbyStorage.Find(player, true))
         {
             if (!StorageInputTransfer.TryGetInventory(container, player, out var inventory))
             {
@@ -58,11 +58,12 @@ internal static class FermenterTransfer
         return false;
     }
 
-    internal static bool CanUse(Fermenter station, Player player)
+    internal static bool CanUse(Fermenter station, Player player, bool interaction = true)
     {
         return station != null && station.isActiveAndEnabled && station.m_nview != null
-            && station.m_nview.IsValid() && station.m_nview.IsOwner()
+            && station.m_nview.IsValid()
             && station.m_conversion != null && player != null
-            && (station.transform.position - player.transform.position).sqrMagnitude <= StorageRange.StationReach * StorageRange.StationReach;
+            && (station.transform.position - player.transform.position).sqrMagnitude <= StorageRange.StationReach * StorageRange.StationReach
+            && NetworkOwnership.TryAcquire(station.m_nview, interaction);
     }
 }
