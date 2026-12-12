@@ -4,7 +4,7 @@
 
 ## Supported stations
 
-- **Workbench** - craft and upgrade its equipment and other recipes.
+- **Workbench** - craft and upgrade its equipment and other recipes, including basics like the Hammer, Club and Stone Axe.
 - **Forge** - make and upgrade metal weapons, armor and tools.
 - **Stonecutter** - craft its station recipes, such as sharpening stones.
 - **Artisan Table**, **Black Forge** and **Galdr Table** - use nearby materials for their station recipes and eligible upgrades.
@@ -24,7 +24,7 @@ By Hoose.
 - Requirement counts are shown as the required amount with `inventory:storage` on the line below, for example `5` with `10:42` below (the `5` moves up a line so the counts fit): 5 required, 10 in your inventory, 42 in nearby storage, with the counts line in yellow. A side with none is left blank (`10:` or `:42`), and with none anywhere you see just the vanilla `5`. The required amount stays white, or flashes red when inventory and storage together are short, as in vanilla.
 - Storage owned by another player may add a short delay while ownership is requested. Missing, denied or unresponsive storage cancels crafting without spending ingredients.
 
-Does **not** add hand crafting from storage, hammer building, auto-repair, fueling, automatic cooking/processing, sorting, or stashing. No hotkeys are needed.
+Does **not** add hand crafting from storage away from a station, hammer building, auto-repair, fueling, automatic cooking/processing, sorting, or stashing. No hotkeys are needed.
 
 ## Installation
 

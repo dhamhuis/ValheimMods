@@ -21,7 +21,7 @@ internal static class StorageBehaviorTests
         runner.Run(IngredientsUseInventoryThenNearestStorage);
         runner.Run(RequirementCountsStayScoped);
         runner.Run(NestedContextsRestoreOuterPlan);
-        runner.Run(HandCraftingIsExcluded);
+        runner.Run(BasicRecipesFollowCurrentStation);
         runner.Run(MissingStationIsExcluded);
         runner.Run(RemotePlayerIsExcluded);
         runner.Run(AlternativeIngredientsRespectQualityAndWorldLevel);
@@ -29,6 +29,8 @@ internal static class StorageBehaviorTests
         runner.Run(MultiCraftRequiresMultipliedCost);
         runner.Run(UpgradeUsesQualityAndMultiplier);
         runner.Run(OwnershipHandshakeReservesAndConsumes);
+        runner.Run(CompletedCraftRefreshesRecipesWithAllStorage);
+        runner.Run(SingleCraftKeepsMultiCraftAmount);
         runner.Run(DeniedOwnershipDoesNotConsume);
         runner.Run(TimeoutSuppressesLateResponse);
         runner.Run(CancellationReleasesEarlierReservations);
@@ -196,13 +198,27 @@ internal static class StorageBehaviorTests
         check(CraftingContext.Current == outer, "Nested disposal did not restore parent.");
     }
 
-    /// <summary>Recipes without a crafting station do not enter storage-count scopes.</summary>
-    private static void HandCraftingIsExcluded(Action<bool, string> check)
+    /// <summary>Basic recipes without a station use storage at a station of their client's category, never without one.</summary>
+    private static void BasicRecipesFollowCurrentStation(Action<bool, string> check)
     {
         var player = Reset();
-        var recipe = RecipeFor("wood", 1);
+        Chest(1, 0, 0, Item("wood", 3));
+        var recipe = RecipeFor("wood", 3);
         recipe.m_craftingStation = null;
-        check(CraftingContext.Enter(player, recipe) == null, "Hand crafting entered storage scope.");
+
+        using (var context = CraftingContext.Enter(player, recipe))
+        {
+            check(context != null && player.GetInventory().CountItems("wood", -1, true) == 3, "Basic recipe ignored storage at a workbench.");
+        }
+
+        player.Station = new CraftingStation
+        {
+            m_name = "$piece_cauldron"
+        };
+        check(CraftingContext.Enter(player, recipe) == null, "Basic recipe used crafting storage at a food station.");
+
+        player.Station = null;
+        check(CraftingContext.Enter(player, recipe) == null, "Hand crafting without a station entered storage scope.");
     }
 
     /// <summary>A player without a current station cannot use storage crafting.</summary>
@@ -296,6 +312,48 @@ internal static class StorageBehaviorTests
         check(
             !craft.MoveNext() && crafted && !chest.m_inUse && !StorageCrafting.IsPending && chest.Inventory.Items[0].m_stack == 2,
             "Craft did not consume and release its reservation.");
+    }
+
+    /// <summary>After a storage craft, recipe availability is refreshed against all nearby storage, not only the craft's sources.</summary>
+    private static void CompletedCraftRefreshesRecipesWithAllStorage(Action<bool, string> check)
+    {
+        var player = Reset();
+        Chest(1, 0, 0, Item("wood", 4));
+        Chest(2, 0, 0, Item("stone", 5));
+        int refreshes = 0;
+        int stone = 0;
+        var gui = Gui(RecipeFor("wood", 2), _ => CraftingContext.Current.Plan.Consume("wood", 2, -1, true));
+        gui.OnUpdateCraftingPanel = () =>
+        {
+            refreshes++;
+            check(CraftingContext.Current == null && !StorageCrafting.IsExecuting, "Recipes refreshed inside the craft's scope.");
+            using var context = CraftingContext.Enter(player, RecipeFor("stone", 5));
+            stone = context.CountStorage("stone", -1, true);
+        };
+
+        var craft = StorageCrafting.Craft(gui, player);
+        check(!craft.MoveNext() && refreshes == 1 && stone == 5, "Recipe availability ignored storage unused by the craft.");
+    }
+
+    /// <summary>A single storage craft leaves vanilla's Shift multi-craft amount intact for later multi-crafts.</summary>
+    private static void SingleCraftKeepsMultiCraftAmount(Action<bool, string> check)
+    {
+        var player = Reset();
+        var chest = Chest(1, 0, 0, Item("wood", 12));
+        var gui = Gui(RecipeFor("wood", 2), _ =>
+        {
+            var current = InventoryGui.instance;
+            int amount = current.m_multiCrafting ? current.m_multiCraftAmount : 1;
+            CraftingContext.Current.Plan.Consume("wood", 2 * amount, -1, true);
+        });
+        gui.m_multiCraftAmount = 5;
+
+        var single = StorageCrafting.Craft(gui, player);
+        check(!single.MoveNext() && gui.m_multiCraftAmount == 5, "A single craft overwrote the multi-craft amount.");
+
+        gui.m_multiCrafting = true;
+        var multi = StorageCrafting.Craft(gui, player);
+        check(!multi.MoveNext() && chest.Inventory.Items.Sum(item => item.m_stack) == 0, "Multi-craft did not use the full amount.");
     }
 
     /// <summary>An ownership denial cancels without producing output or spending ingredients.</summary>

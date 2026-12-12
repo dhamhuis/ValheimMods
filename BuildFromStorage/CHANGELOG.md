@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- Ship the updated shared `ValheimMods.Common.dll` (1.0.1). Update every storage mod together so each folder has the same copy. No BuildFromStorage behavior changes.
+
 ## 1.0.2
 
 - Fix nearby chests being ignored on multiplayer servers when another player's game was holding them. BuildFromStorage now takes over idle chests when you build, so there's no need to open and close them first; chests someone has open are never touched.

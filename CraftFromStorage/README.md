@@ -6,7 +6,7 @@ The [Thunderstore README](Thunderstore/README.md) is the player-facing package p
 
 ## Scope
 
-- Non-food station recipes and equipment upgrades. Cauldron, Food Preparation Table and Mead Ketill recipes belong exclusively to CookFromStorage.
+- Non-food station recipes and equipment upgrades, including basic recipes such as the Hammer, Club and Stone Axe when crafted at a station like the Workbench. Cauldron, Food Preparation Table and Mead Ketill recipes belong exclusively to CookFromStorage.
 - Inventory first, then the nearest eligible storage, splitting requirements across stacks and containers.
 - All loaded Valheim `Container` storage: ordinary, reinforced, black metal and accessible personal chests, carts, ships, and compatible modded containers.
 - Personal chest and ward permissions remain in force. Open/busy containers and carts in use are excluded.
@@ -15,7 +15,7 @@ The [Thunderstore README](Thunderstore/README.md) is the player-facing package p
 - Requirement counts are shown as the required amount with `inventory:storage` on the line below, for example `5` with `10:42` below (the `5` moves up a line so the counts fit): 5 required, 10 in your inventory, 42 in nearby storage, with the counts line in yellow. A side with none is left blank (`10:` or `:42`), and with none anywhere you see just the vanilla `5`. The required amount stays white, or flashes red when inventory and storage together are short, as in vanilla.
 - Output goes to the player's inventory, never automatically back to storage.
 
-No hand crafting, hammer building, repairs, fueling, automatic machine inputs, stashing, sorting, or new hotkeys.
+No hand crafting away from a station, hammer building, repairs, fueling, automatic machine inputs, stashing, sorting, or new hotkeys.
 
 Configuration is in `BepInEx/config/hoose.valheim.craftfromstorage.cfg`:
 

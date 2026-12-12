@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3
+
+- Basic recipes such as the Hammer, Club and Stone Axe now show storage counts and craft from nearby chests when made at a station.
+- Fix the recipe list greying out recipes you can only make from storage after crafting one item. Every recipe your nearby chests can cover now stays available.
+- Fix Shift multi-craft showing and making only one item after a regular craft from storage. Hold Shift for the full multi-craft amount again.
+- Ship the updated shared `ValheimMods.Common.dll` (1.0.1). Update every storage mod together so each folder has the same copy.
+
 ## 1.0.2
 
 - Ship the updated shared `ValheimMods.Common.dll` used by all current storage mods. Update every storage mod together so each folder has the same copy. No CraftFromStorage behavior changes.

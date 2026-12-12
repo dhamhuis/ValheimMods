@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5
+
+- Ship the updated shared `ValheimMods.Common.dll` (1.0.1). Update every storage mod together so each folder has the same copy. No SupplyFromStorage behavior changes.
+
 ## 1.0.4
 
 - Fix the F8 preview and storage supply doing nothing on multiplayer servers when another player's game was holding your kiln, smelter or nearby chests. SupplyFromStorage now takes over idle machines and chests when you use them, like vanilla does; chests someone has open are never touched.

@@ -145,13 +145,13 @@ public sealed class RecipeStorage : IDisposable
     {
         var current = player.GetCurrentCraftingStation();
 
-        return _clients.TryGetValue(IsFoodStation(recipe.m_craftingStation), out var client)
+        return _clients.TryGetValue(IsFoodStation(CategoryStation(player, recipe)), out var client)
             && client._enabled() && IsFoodStation(current) == client._food;
     }
 
     internal static void StartCraft(InventoryGui gui, Player player)
     {
-        _active = _clients[IsFoodStation(gui.m_craftRecipe.m_craftingStation)];
+        _active = _clients[IsFoodStation(CategoryStation(player, gui.m_craftRecipe))];
 
         try
         {
@@ -189,6 +189,13 @@ public sealed class RecipeStorage : IDisposable
     internal static void LogWarning(string message) => Log(message, false);
 
     internal static void LogError(string message) => Log(message, true);
+
+    // Basic recipes (Hammer, Club, Stone Axe) have no station and appear at stations that show basic recipes,
+    // so they belong to the category of the station being used.
+    private static CraftingStation CategoryStation(Player player, Recipe recipe)
+    {
+        return recipe.m_craftingStation != null ? recipe.m_craftingStation : player.GetCurrentCraftingStation();
+    }
 
     private static void Log(string message, bool error)
     {

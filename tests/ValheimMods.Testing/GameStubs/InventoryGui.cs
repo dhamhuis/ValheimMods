@@ -17,6 +17,8 @@ public class InventoryGui
 
     public Action<Player> OnCraft { get; set; }
 
+    public Action OnUpdateCraftingPanel { get; set; }
+
     public int CraftPresses { get; private set; }
 
     public int RepairsRemaining { get; set; }
@@ -95,6 +97,8 @@ public class InventoryGui
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     public void DoCrafting(Player player) => OnCraft(player);
+
+    public void UpdateCraftingPanel(bool focusView = false) => OnUpdateCraftingPanel?.Invoke();
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     public void OnCraftPressed() => CraftPresses++;

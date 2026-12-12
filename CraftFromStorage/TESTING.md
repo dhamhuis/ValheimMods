@@ -19,6 +19,6 @@ Local in-game testing was reported successful for both CraftFromStorage and Auto
 - Test unknown recipes, low-level/wrong/unusable stations, full inventory and no-cost modes. Storage must not bypass vanilla restrictions.
 - Check that requirement counts show the required amount with `inventory:storage` on a yellow line below, leaving a side with none blank and showing only the vanilla amount when neither has any, for normal recipes and upgrades.
 - Test locked personal chests, ward denial, open chests, moving carts and containers destroyed while a request is pending.
-- Test no hand-crafting, hammer-building, machine fueling/input or repair behavior changes. Keep AutoRepair enabled to verify coexistence.
+- Test basic recipes (Hammer, Club, Stone Axe, Torch) at the Workbench with materials only in storage: they show `inventory:storage` counts, are craftable and consume storage. Test no hand-crafting away from a station, hammer-building, machine fueling/input or repair behavior changes. Keep AutoRepair enabled to verify coexistence.
 - With two clients, test remote-owned and simultaneously accessed chests, permission changes, disconnect/timeouts, cancellation and walking out of range while awaiting ownership. After a lost reply, retry crafting and manual opening without reloading; deliver delayed/duplicate replies and verify they do not unexpectedly open a chest or spend ingredients twice.
 - Reopen chests and relog/restart to confirm saved quantities persist; watch both clients' logs for failures or desynchronization.

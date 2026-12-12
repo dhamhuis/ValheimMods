@@ -35,7 +35,7 @@ internal sealed class CraftingContext : IDisposable
     internal static bool IsStationRecipe(Player player, Recipe recipe)
     {
         return player != null && player == Player.m_localPlayer && recipe != null
-            && recipe.m_craftingStation != null && player.GetCurrentCraftingStation() != null
+            && player.GetCurrentCraftingStation() != null
             && RecipeStorage.Supports(player, recipe);
     }
 

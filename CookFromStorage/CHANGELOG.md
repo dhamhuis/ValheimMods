@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4
+
+- Fix the recipe list greying out recipes you can only make from storage after crafting one item. Every recipe your nearby chests can cover now stays available.
+- Fix Shift multi-craft showing and making only one item after a regular craft from storage. Hold Shift for the full multi-craft amount again.
+- Ship the updated shared `ValheimMods.Common.dll` (1.0.1). Update every storage mod together so each folder has the same copy.
+
 ## 1.0.3
 
 - Fix racks, ovens and Fermenters not using storage on multiplayer servers when another player's game was holding the station or nearby chests. CookFromStorage now takes over idle stations and chests when you use them, like vanilla cooking does; chests someone has open are never touched.

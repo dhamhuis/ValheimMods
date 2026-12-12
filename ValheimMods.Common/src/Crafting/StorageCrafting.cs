@@ -107,7 +107,9 @@ internal static class StorageCrafting
         var upgrade = gui.m_craftUpgradeItem;
         var station = player.GetCurrentCraftingStation();
         int quality = upgrade == null ? 1 : upgrade.m_quality + 1;
-        int multiplier = gui.m_multiCrafting ? gui.m_multiCraftAmount : 1;
+        bool multiCrafting = gui.m_multiCrafting;
+        int multiplier = multiCrafting ? gui.m_multiCraftAmount : 1;
+        bool crafted = false;
         List<Container> sources;
 
         try
@@ -225,8 +227,18 @@ internal static class StorageCrafting
             }
 
             IsExecuting = true;
-            gui.m_multiCraftAmount = multiplier;
+
+            // Pin the planned amount; m_multiCraftAmount is vanilla's persistent Shift amount, so only overwrite it
+            // with the value it held when this multi-craft began.
+            gui.m_multiCrafting = multiCrafting;
+
+            if (multiCrafting)
+            {
+                gui.m_multiCraftAmount = multiplier;
+            }
+
             gui.DoCrafting(player);
+            crafted = true;
         }
         finally
         {
@@ -235,6 +247,22 @@ internal static class StorageCrafting
             _requests.Clear();
             Release();
             RecipeStorage.FinishCraft();
+
+            if (crafted)
+            {
+                RefreshRecipes(gui, player);
+            }
+        }
+    }
+
+    // DoCrafting refreshes the crafting panel while only the reserved sources are in context, so recompute
+    // recipe availability against all nearby storage once the reservations are released.
+    private static void RefreshRecipes(InventoryGui gui, Player player)
+    {
+        if (gui != null && InventoryGui.IsVisible() && player != null && player == Player.m_localPlayer)
+        {
+            NearbyStorage.Find(player, true);
+            gui.UpdateCraftingPanel(false);
         }
     }
 
