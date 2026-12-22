@@ -1,0 +1,7 @@
+{
+    "name": "ServerAliases",
+    "description": "Give dedicated servers friendly local names in Valheim's Join Game list.",
+    "version_number": "1.0.0",
+    "website_url": "https://github.com/dhamhuis/ValheimMods",
+    "dependencies": ["denikson-BepInExPack_Valheim-5.4.2360"]
+}

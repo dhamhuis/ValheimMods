@@ -64,6 +64,7 @@ Do not regenerate distribution ZIPs after every code, documentation or artwork e
 .\CookFromStorage\scripts\pack.ps1
 .\SupplyFromStorage\scripts\pack.ps1
 .\WorldClock\scripts\pack.ps1
+.\ServerAliases\scripts\pack.ps1
 ```
 
 Each package wrapper checks the plugin version against its manifest; the shared packager checks the project version against the manifest. The shared packager creates a temporary ZIP alongside the destination, then reopens it and verifies its exact entry count and each entry's SHA-256 against its source file. Only a complete, verified ZIP atomically replaces an existing archive. Read, validation or replacement failures preserve the previous ZIP and clean up the temporary archive. The build step still updates the standalone `dist/` DLL before archiving.
