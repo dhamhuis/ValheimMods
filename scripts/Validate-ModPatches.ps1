@@ -9,6 +9,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $modRoot = (Resolve-Path -LiteralPath $ModDirectory).Path
+$managedDirectory = Join-Path $ValheimInstallDir 'valheim_Data\Managed'
 $projects = @(Get-ChildItem -LiteralPath (Join-Path $modRoot 'src') -Filter '*.csproj' -File)
 if ($projects.Count -ne 1) { throw "Expected one project in $modRoot\src; found $($projects.Count)." }
 [xml]$project = Get-Content -LiteralPath $projects[0].FullName -Raw
@@ -20,11 +21,12 @@ if (-not (Test-Path -LiteralPath $pluginPath)) { throw "Plugin DLL not found: $p
 if (-not $BepInExCoreDir) { $BepInExCoreDir = Join-Path $R2ModmanProfileDir 'BepInEx\core' }
 Add-Type -Path (Join-Path $BepInExCoreDir 'Mono.Cecil.dll')
 $game = $null
+$unityUi = $null
 $plugin = $null
 $common = $null
 $checked = 0
 try {
-    $game = [Mono.Cecil.AssemblyDefinition]::ReadAssembly((Join-Path $ValheimInstallDir 'valheim_Data\Managed\assembly_valheim.dll'))
+    $game = [Mono.Cecil.AssemblyDefinition]::ReadAssembly((Join-Path $managedDirectory 'assembly_valheim.dll'))
     $plugin = [Mono.Cecil.AssemblyDefinition]::ReadAssembly($pluginPath)
     $assemblies = @($plugin)
     if (@($plugin.MainModule.AssemblyReferences | Where-Object {
@@ -46,8 +48,18 @@ try {
         }
         $targetName = $attribute.ConstructorArguments[0].Value.FullName
         $methodName = [string]$attribute.ConstructorArguments[1].Value
-        $targetType = $game.MainModule.Types | Where-Object FullName -eq $targetName
-        $targets = @($targetType.Methods | Where-Object Name -eq $methodName)
+        $targetTypes = @($game.MainModule.Types | Where-Object FullName -eq $targetName)
+
+        if ($targetTypes.Count -eq 0) {
+            if ($null -eq $unityUi) {
+                $unityUiPath = Join-Path $managedDirectory 'UnityEngine.UI.dll'
+                if (-not (Test-Path -LiteralPath $unityUiPath)) { throw "Unity UI assembly not found: $unityUiPath" }
+                $unityUi = [Mono.Cecil.AssemblyDefinition]::ReadAssembly($unityUiPath)
+            }
+
+            $targetTypes = @($unityUi.MainModule.Types | Where-Object FullName -eq $targetName)
+        }
+        $targets = @($targetTypes | ForEach-Object { $_.Methods } | Where-Object Name -eq $methodName)
         if ($attribute.ConstructorArguments.Count -eq 3) {
             $signature = @($attribute.ConstructorArguments[2].Value | ForEach-Object { $_.Value.FullName }) -join ','
             $targets = @($targets | Where-Object { ($_.Parameters.ParameterType.FullName -join ',') -eq $signature })
@@ -88,5 +100,6 @@ try {
 finally {
     if ($common) { $common.Dispose() }
     if ($plugin) { $plugin.Dispose() }
+    if ($unityUi) { $unityUi.Dispose() }
     if ($game) { $game.Dispose() }
 }

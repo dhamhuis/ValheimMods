@@ -8,6 +8,7 @@ Valheim mods by Hoose: focused BepInEx plugins that make everyday adventures a l
 | --- | --- |
 | [AutoRepair](AutoRepair/README.md) | Repairs eligible inventory equipment when you interact with a crafting station. |
 | [WorldClock](WorldClock/README.md) | Displays configurable Valheim world time in a local HUD label. |
+| [ServerAliases](ServerAliases/README.md) | Gives Join Game server favorites friendly local labels while retaining their host and port. |
 | [CraftFromStorage](CraftFromStorage/README.md) | Crafts and upgrades at non-food stations using accessible storage near the player (20 m by default, configurable). |
 | [BuildFromStorage](BuildFromStorage/README.md) | Builds with the Hammer using accessible nearby storage (20 m by default, configurable). |
 | [FarmFromStorage](FarmFromStorage/README.md) | Plants Cultivator crops and saplings using accessible nearby storage (20 m by default, configurable). |
@@ -20,10 +21,11 @@ If you enjoy these mods and would ever like to support my work, [I'm on Ko-fi](h
 
 ## Download and install
 
-Each mod's `dist/` folder is included in version control so its prepared DLL and versioned ZIP can be downloaded without rebuilding:
+Each mod's `dist/` folder contains its prepared DLL and, where available, a versioned ZIP:
 
 - [AutoRepair downloads](AutoRepair/dist/)
 - [WorldClock downloads](WorldClock/dist/)
+- [ServerAliases downloads](ServerAliases/dist/)
 - [CraftFromStorage downloads](CraftFromStorage/dist/)
 - [BuildFromStorage downloads](BuildFromStorage/dist/)
 - [FarmFromStorage downloads](FarmFromStorage/dist/)

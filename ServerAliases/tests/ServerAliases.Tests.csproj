@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\src\ServerAliasMap.cs" Link="Production\ServerAliasMap.cs" />
+    <Compile Include="..\src\ServerAliasLabel.cs" Link="Production\ServerAliasLabel.cs" />
+    <Compile Include="..\src\ServerAliasTab.cs" Link="Production\ServerAliasTab.cs" />
+    <ProjectReference Include="..\..\tests\ValheimMods.Testing\ValheimMods.Testing.csproj" />
+  </ItemGroup>
+</Project>

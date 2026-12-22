@@ -18,6 +18,7 @@ From the repository root:
 dotnet build .\ValheimMods.sln --configuration Release
 .\AutoRepair\scripts\build.ps1
 .\WorldClock\scripts\build.ps1
+.\ServerAliases\scripts\build.ps1
 .\CraftFromStorage\scripts\build.ps1
 .\BuildFromStorage\scripts\build.ps1
 .\FarmFromStorage\scripts\build.ps1
@@ -42,6 +43,7 @@ The default paths are the standard Steam installation and the r2modman `Valheim 
 .\CookFromStorage\scripts\build.ps1 -Deploy -R2ModmanProfileDir 'C:\path\to\profile'
 .\SupplyFromStorage\scripts\build.ps1 -Deploy -R2ModmanProfileDir 'C:\path\to\profile'
 .\WorldClock\scripts\build.ps1 -Deploy -R2ModmanProfileDir 'C:\path\to\profile'
+.\ServerAliases\scripts\build.ps1 -Deploy -R2ModmanProfileDir 'C:\path\to\profile'
 ```
 
 Deployment copies the plugin DLL and any required shared runtime library to the profile's `BepInEx/plugins/<ModName>` folder. Keep `ValheimMods.Common.dll` beside plugins that reference it. Remove or relocate any older copy first so only one copy of each plugin is installed. Never copy game assemblies, publicized references, Unity, Harmony, or BepInEx DLLs into the plugin folder.
@@ -231,6 +233,6 @@ Reusable development tools also live in the root `scripts/` folder and take `-Mo
 
 `Render-ModIcon.ps1` reads `<Mod>/assets/icon.svg`, inlines its shared panel and frame references, and writes `<Mod>/Thunderstore/icon.png`. Microsoft Edge is required; override its executable with `-EdgePath`.
 
-`Validate-ModPatches.ps1` reads `AssemblyName` from the mod's single `src/*.csproj` and inspects `dist/<AssemblyName>.dll`; build the mod first. It accepts `-ValheimInstallDir`, `-R2ModmanProfileDir`, and `-BepInExCoreDir`. It checks class-level Harmony patches declared with a target type, method name and optional parameter type array, and named or positional target arguments. Unsupported declaration forms fail explicitly; this is a signature check, not a complete Harmony/runtime verifier.
+`Validate-ModPatches.ps1` reads `AssemblyName` from the mod's single `src/*.csproj` and inspects `dist/<AssemblyName>.dll`; build the mod first. It accepts `-ValheimInstallDir`, `-R2ModmanProfileDir`, and `-BepInExCoreDir`. It checks class-level Harmony patches declared with a target type, method name and optional parameter type array against `assembly_valheim.dll` or `UnityEngine.UI.dll`, and checks named or positional target arguments. Unsupported declaration forms fail explicitly; this is a signature check, not a complete Harmony/runtime verifier.
 
 All mod icons use the shared background in `assets/icons/valheim-panel.svg` and the overlay in `assets/icons/valheim-wood-frame.svg`. In each `<Mod>/assets/icon.svg`, reference the panel as the first visual layer and the frame as the last, with mod-specific graphics between them. The renderer requires exactly one reference to each and rejects duplicate SVG IDs across the combined artwork. Each mod owns its generated PNG in `<Mod>/Thunderstore/icon.png`. Changing an SVG requires regenerating affected PNGs; packaging uses the PNG and does not render the SVG automatically.
